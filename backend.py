@@ -13,8 +13,8 @@ import asyncio
 import json
 import re
 import time
-import psycopg
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.types import Command, interrupt
@@ -1019,12 +1019,15 @@ graph.add_edge("guardrail_blocked", END)
 # PostgreSQL Checkpointer - original persistence kept
 # =========================
 DATABASE_URL = get_database_url()
-_conn = psycopg.connect(
+_pool = ConnectionPool(
     DATABASE_URL,
-    autocommit=True,
-    row_factory=dict_row,
+    min_size=0,
+    max_size=5,
+    kwargs={"autocommit": True, "row_factory": dict_row, "prepare_threshold": None},
+    check=ConnectionPool.check_connection,
+    open=True,
 )
-checkpointer = PostgresSaver(_conn)
+checkpointer = PostgresSaver(_pool)
 checkpointer.setup()
 
 travel_graph = graph.compile(checkpointer=checkpointer)

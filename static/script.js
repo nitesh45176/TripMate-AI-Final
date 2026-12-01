@@ -1,3 +1,7 @@
+const API_BASE = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? "" : "https://YOUR-BACKEND.vercel.app";
+fetch(`${API_BASE}/health`).catch(() => {});
+
 let currentThreadId = localStorage.getItem("travel_thread_id") || null;
 let latestAnswerMarkdown = "";
 let waitingForApproval = false;
@@ -283,7 +287,7 @@ async function sendMessage() {
   setLoading(true, "draft");
 
   try {
-    const response = await fetch("/api/travel", {
+    const response = await fetch(`${API_BASE}/api/travel`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -340,7 +344,7 @@ async function submitApproval(approved) {
   setLoading(true, "approval");
 
   try {
-    const response = await fetch("/api/travel/approve", {
+    const response = await fetch(`${API_BASE}/api/travel/approve`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

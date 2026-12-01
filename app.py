@@ -1,10 +1,12 @@
 from pathlib import Path
+import os
 from urllib.error import URLError
 from urllib.request import urlopen
 
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
@@ -26,6 +28,12 @@ app = FastAPI(
     version="2.0.0",
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[os.getenv("FRONTEND_URL", "http://127.0.0.1:8000")],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 app.mount(
     "/static",
@@ -52,6 +60,9 @@ class ApprovalRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
+    if os.getenv("REDIRECT_URL"):
+        return RedirectResponse(os.getenv("REDIRECT_URL"))
+
     return templates.TemplateResponse(
         request=request,
         name="index.html",
