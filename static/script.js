@@ -1,5 +1,5 @@
 const API_BASE = ["localhost", "127.0.0.1"].includes(location.hostname)
-  ? "" : "https://YOUR-BACKEND.vercel.app";
+  ? "" : "https://trip-mate-ai-final-unwl.vercel.app";
 fetch(`${API_BASE}/health`).catch(() => {});
 
 let currentThreadId = localStorage.getItem("travel_thread_id") || null;
